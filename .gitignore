@@ -1,0 +1,74 @@
+# AI FaceShield — Git Ignore
+
+# ── Python ────────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pycache
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+*.manifest
+*.spec
+
+# ── Virtual Environments ──────────────────────────────────────────────────────
+venv/
+env/
+.venv/
+.env/
+ENV/
+env.bak/
+venv.bak/
+
+# ── Environment / Secrets ─────────────────────────────────────────────────────
+.env
+.env.local
+.env.production
+*.secret
+
+# ── Model Weights (large binary files) ───────────────────────────────────────
+models/*.pth
+models/*.pt
+models/*.onnx
+models/*.bin
+models/*.h5
+# Keep the models directory itself
+!models/.gitkeep
+
+# ── IDE / Editor ─────────────────────────────────────────────────────────────
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ── Testing ───────────────────────────────────────────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+*.log
+
+# ── Docker ────────────────────────────────────────────────────────────────────
+.docker/
+
+# ── Node (if any tooling is added) ───────────────────────────────────────────
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# ── Chrome Extension Build ────────────────────────────────────────────────────
+chrome_extension/icons/*.png
+# Keep generator, not generated files (regenerated via generate_icons.py)
+
+# ── Captured Frames ───────────────────────────────────────────────────────────
+frames/
+captures/
+*.tmp.jpg
+*.tmp.png

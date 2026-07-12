@@ -1,0 +1,9 @@
+# Place your pretrained EfficientNet-B4 deepfake weights here:
+#
+#   efficientnet_b4_deepfake.pth
+#
+# Download instructions: see README.md → Model Weights section
+# Run:  python utils/download_weights.py --download
+#
+# Without custom weights, the backend uses ImageNet pretrained
+# EfficientNet-B4 as a transfer-learning baseline (lower accuracy).

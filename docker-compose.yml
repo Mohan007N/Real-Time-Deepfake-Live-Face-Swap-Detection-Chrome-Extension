@@ -1,0 +1,47 @@
+version: '3.9'
+
+services:
+  # ── FastAPI Backend ──────────────────────────────────────────────────────────
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    container_name: faceshield-backend
+    image: faceshield-backend:latest
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount models directory so weights persist and can be hot-swapped
+      - ./models:/app/models
+      # Mount backend source for development hot-reload (remove for production)
+      - ./backend:/app/backend
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PYTHONPATH=/app
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 1G
+
+  # ── Optional: Redis for session/result caching ───────────────────────────────
+  # Uncomment to enable caching layer
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: faceshield-redis
+  #   ports:
+  #     - "6379:6379"
+  #   restart: unless-stopped
+
+networks:
+  default:
+    name: faceshield-net

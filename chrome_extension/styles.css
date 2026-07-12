@@ -1,0 +1,13 @@
+/* ── AI FaceShield — Content Script Styles (styles.css) ─────────────────────── */
+/* Injected into meeting pages alongside content.js                              */
+
+/* Ensure the overlay is always above meeting page UI */
+#faceshield-overlay {
+  position: fixed !important;
+  z-index: 2147483647 !important;
+}
+
+/* Prevent meeting pages from overriding overlay pointer events */
+#faceshield-overlay * {
+  pointer-events: auto !important;
+}

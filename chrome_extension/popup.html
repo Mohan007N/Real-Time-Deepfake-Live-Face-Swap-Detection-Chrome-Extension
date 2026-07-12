@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI FaceShield</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+
+  <!-- ── Header ─────────────────────────────────────────────────────────────── -->
+  <header class="header">
+    <div class="header__logo">
+      <div class="logo-icon">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M14 2L3 7V13C3 19.1 7.8 24.8 14 26C20.2 24.8 25 19.1 25 13V7L14 2Z"
+                fill="url(#shield-grad)" stroke="#00b4d8" stroke-width="0.5"/>
+          <circle cx="14" cy="13" r="5" fill="url(#eye-grad)" opacity="0.9"/>
+          <ellipse cx="14" cy="13" rx="2.5" ry="2.5" fill="#000814"/>
+          <ellipse cx="14.8" cy="12.2" rx="0.7" ry="0.7" fill="white" opacity="0.8"/>
+          <defs>
+            <linearGradient id="shield-grad" x1="3" y1="2" x2="25" y2="26">
+              <stop offset="0%" stop-color="#023e8a"/>
+              <stop offset="100%" stop-color="#0077b6"/>
+            </linearGradient>
+            <linearGradient id="eye-grad" x1="9" y1="8" x2="19" y2="18">
+              <stop offset="0%" stop-color="#00b4d8"/>
+              <stop offset="100%" stop-color="#90e0ef"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="header__title-group">
+        <h1 class="header__title">AI FaceShield</h1>
+        <span class="header__subtitle">Deepfake Detector</span>
+      </div>
+    </div>
+    <div class="header__status" id="server-status">
+      <span class="status-dot" id="status-dot"></span>
+      <span class="status-text" id="status-text">Connecting…</span>
+    </div>
+  </header>
+
+  <!-- ── Main Content ───────────────────────────────────────────────────────── -->
+  <main class="main">
+
+    <!-- Risk Meter Panel -->
+    <section class="card risk-card" id="risk-panel">
+      <div class="risk-header">
+        <span class="card-label">THREAT LEVEL</span>
+        <span class="risk-badge" id="risk-badge">OFFLINE</span>
+      </div>
+
+      <!-- Circular risk meter -->
+      <div class="risk-meter-wrap">
+        <svg class="risk-meter" viewBox="0 0 120 120" width="120" height="120">
+          <circle class="risk-meter__track" cx="60" cy="60" r="50"
+                  fill="none" stroke="#0d1b2a" stroke-width="10"/>
+          <circle class="risk-meter__fill" cx="60" cy="60" r="50"
+                  fill="none" stroke="url(#riskGrad)" stroke-width="10"
+                  stroke-linecap="round"
+                  stroke-dasharray="314" stroke-dashoffset="314"
+                  transform="rotate(-90 60 60)"
+                  id="risk-arc"/>
+          <defs>
+            <linearGradient id="riskGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#00b4d8" id="grad-start"/>
+              <stop offset="100%" stop-color="#90e0ef" id="grad-end"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="risk-meter__center">
+          <span class="risk-pct" id="risk-pct">0%</span>
+          <span class="risk-label-sm" id="risk-label-sm">No Data</span>
+        </div>
+      </div>
+
+      <!-- Prediction badge -->
+      <div class="prediction-display" id="prediction-display">
+        <div class="prediction-icon" id="pred-icon">●</div>
+        <div class="prediction-info">
+          <div class="prediction-label" id="pred-label">AWAITING ANALYSIS</div>
+          <div class="prediction-sub" id="pred-sub">Start detection to begin</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stats Row -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <span class="stat-value" id="stat-frames">0</span>
+        <span class="stat-key">Frames</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value" id="stat-fake">0</span>
+        <span class="stat-key">Fake</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value" id="stat-latency">—</span>
+        <span class="stat-key">Latency</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value" id="stat-faces">0</span>
+        <span class="stat-key">Faces</span>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls-row">
+      <button class="btn btn--primary" id="btn-start">
+        <svg class="btn-icon" viewBox="0 0 20 20" fill="currentColor">
+          <path d="M6 4l12 6-12 6V4z"/>
+        </svg>
+        Start Detection
+      </button>
+      <button class="btn btn--danger" id="btn-stop" disabled>
+        <svg class="btn-icon" viewBox="0 0 20 20" fill="currentColor">
+          <rect x="4" y="4" width="12" height="12" rx="1"/>
+        </svg>
+        Stop
+      </button>
+      <button class="btn btn--ghost" id="btn-settings" title="Settings">
+        <svg class="btn-icon" viewBox="0 0 20 20" fill="currentColor">
+          <path d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab tab--active" data-tab="history" id="tab-history">History</button>
+      <button class="tab" data-tab="settings" id="tab-settings">Settings</button>
+      <button class="tab" data-tab="about" id="tab-about">About</button>
+    </div>
+
+    <!-- Tab: History -->
+    <section class="tab-panel tab-panel--active" id="panel-history">
+      <div class="history-toolbar">
+        <span class="card-label">DETECTION LOG</span>
+        <button class="btn-link" id="btn-clear-history">Clear</button>
+      </div>
+      <div class="history-list" id="history-list">
+        <div class="history-empty">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="36" height="36">
+            <path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+          </svg>
+          <p>No detections yet</p>
+          <span>Start detection to see results here</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab: Settings -->
+    <section class="tab-panel" id="panel-settings">
+      <div class="settings-grid">
+
+        <label class="setting-item">
+          <div class="setting-info">
+            <span class="setting-name">Backend URL</span>
+            <span class="setting-desc">FastAPI server address</span>
+          </div>
+          <input type="text" class="setting-input" id="setting-url"
+                 value="http://localhost:8000" placeholder="http://localhost:8000"/>
+        </label>
+
+        <label class="setting-item">
+          <div class="setting-info">
+            <span class="setting-name">Detection Interval</span>
+            <span class="setting-desc">Seconds between analyses</span>
+          </div>
+          <select class="setting-select" id="setting-interval">
+            <option value="500">0.5s (Intensive)</option>
+            <option value="1000" selected>1s (Default)</option>
+            <option value="2000">2s (Balanced)</option>
+            <option value="5000">5s (Light)</option>
+          </select>
+        </label>
+
+        <label class="setting-item">
+          <div class="setting-info">
+            <span class="setting-name">Alert Threshold</span>
+            <span class="setting-desc">Minimum confidence for alert</span>
+          </div>
+          <div class="range-wrap">
+            <input type="range" class="setting-range" id="setting-threshold"
+                   min="50" max="99" value="90" step="1"/>
+            <span class="range-val" id="threshold-val">90%</span>
+          </div>
+        </label>
+
+        <label class="setting-item setting-item--toggle">
+          <div class="setting-info">
+            <span class="setting-name">Desktop Notifications</span>
+            <span class="setting-desc">Alert when deepfake detected</span>
+          </div>
+          <div class="toggle" id="toggle-notif">
+            <input type="checkbox" id="setting-notif" checked/>
+            <span class="toggle-slider"></span>
+          </div>
+        </label>
+
+        <label class="setting-item setting-item--toggle">
+          <div class="setting-info">
+            <span class="setting-name">Auto-Start on Meeting</span>
+            <span class="setting-desc">Begin detection automatically</span>
+          </div>
+          <div class="toggle" id="toggle-autostart">
+            <input type="checkbox" id="setting-autostart"/>
+            <span class="toggle-slider"></span>
+          </div>
+        </label>
+
+        <label class="setting-item setting-item--toggle">
+          <div class="setting-info">
+            <span class="setting-name">Store History</span>
+            <span class="setting-desc">Keep local detection log</span>
+          </div>
+          <div class="toggle" id="toggle-history">
+            <input type="checkbox" id="setting-history" checked/>
+            <span class="toggle-slider"></span>
+          </div>
+        </label>
+
+        <button class="btn btn--primary btn--full" id="btn-save-settings">
+          Save Settings
+        </button>
+
+      </div>
+    </section>
+
+    <!-- Tab: About -->
+    <section class="tab-panel" id="panel-about">
+      <div class="about-content">
+        <div class="about-logo">
+          <svg width="48" height="48" viewBox="0 0 28 28" fill="none">
+            <path d="M14 2L3 7V13C3 19.1 7.8 24.8 14 26C20.2 24.8 25 19.1 25 13V7L14 2Z"
+                  fill="url(#about-shield)" stroke="#00b4d8" stroke-width="0.5"/>
+            <circle cx="14" cy="13" r="5" fill="url(#about-eye)"/>
+            <ellipse cx="14" cy="13" rx="2.5" ry="2.5" fill="#000814"/>
+            <defs>
+              <linearGradient id="about-shield" x1="3" y1="2" x2="25" y2="26">
+                <stop offset="0%" stop-color="#023e8a"/>
+                <stop offset="100%" stop-color="#0077b6"/>
+              </linearGradient>
+              <linearGradient id="about-eye" x1="9" y1="8" x2="19" y2="18">
+                <stop offset="0%" stop-color="#00b4d8"/>
+                <stop offset="100%" stop-color="#90e0ef"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <h2 class="about-title">AI FaceShield</h2>
+        <p class="about-version">Version 1.0.0</p>
+        <p class="about-desc">
+          Real-time deepfake and live face-swap detection powered by
+          EfficientNet-B4 and MediaPipe. Protects your online meetings
+          from AI-generated imposters.
+        </p>
+        <div class="about-stack">
+          <span class="stack-chip">EfficientNet-B4</span>
+          <span class="stack-chip">FastAPI</span>
+          <span class="stack-chip">MediaPipe</span>
+          <span class="stack-chip">PyTorch</span>
+          <span class="stack-chip">OpenCV</span>
+        </div>
+        <div class="about-links">
+          <a class="about-link" href="#" id="link-github">GitHub</a>
+          <a class="about-link" href="#" id="link-docs">Docs</a>
+          <a class="about-link" href="#" id="link-report">Report Issue</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── Warning Overlay ────────────────────────────────────────────────────── -->
+  <div class="warning-overlay" id="warning-overlay" hidden>
+    <div class="warning-box">
+      <div class="warning-icon">⚠️</div>
+      <h3 class="warning-title">Deepfake Detected!</h3>
+      <p class="warning-msg" id="warning-msg">High-confidence deepfake detected.</p>
+      <div class="warning-stats">
+        <div class="warning-stat">
+          <span class="wstat-key">Confidence</span>
+          <span class="wstat-val" id="warn-conf">—</span>
+        </div>
+        <div class="warning-stat">
+          <span class="wstat-key">Risk Level</span>
+          <span class="wstat-val" id="warn-risk">—</span>
+        </div>
+      </div>
+      <button class="btn btn--danger btn--full" id="btn-dismiss-warn">Dismiss</button>
+    </div>
+  </div>
+
+  <!-- ── Toast Notifications ─────────────────────────────────────────────────── -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="popup.js" type="module"></script>
+</body>
+</html>
